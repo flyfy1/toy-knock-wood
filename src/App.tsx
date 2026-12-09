@@ -12,6 +12,10 @@ import { startGame, type GameApi } from './game'
 const AUTO_STEPS = [0, 1, 2] as const
 const fmt = new Intl.NumberFormat(locale)
 
+/** CSS px from the top for the hint. On a wide screen its default place (80 px from the bottom) is on the rim of the
+ *  cushion; it goes on the bare table under it. A phone keeps the default (the cushion ends well above it there). */
+const hintTopFor = (): number | undefined => (window.innerWidth < 600 ? undefined : Math.round(window.innerHeight * 0.93))
+
 export default function App() {
   const ref = useRef<HTMLCanvasElement>(null)
   const api = useRef<GameApi | null>(null)
@@ -19,6 +23,12 @@ export default function App() {
   const gaTimer = useRef<number | undefined>(undefined)
   const toastTimer = useRef<number | undefined>(undefined)
   const [touched, setTouched] = useState(false)
+  const [hintTop, setHintTop] = useState(hintTopFor)
+  useEffect(() => {
+    const on = () => setHintTop(hintTopFor())
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
   // Words from a shared link (?w=KPI -1,老板 -1) pre-fill the box and the floating text.
   const [initial] = useState(() => wordsFromUrl())
   const [text, setText] = useState(() => initial.join(', '))
@@ -163,7 +173,7 @@ export default function App() {
           {toast.text}
         </div>
       )}
-      <Hint text={t('hint_knock')} hidden={touched} />
+      <Hint text={t('hint_knock')} hidden={touched} top={hintTop} />
       {landing.recipient && (
         <Tag
           text={initial.length ? t('knock_tag_words', { w: initial.join(locale === 'zh-CN' || locale === 'ja' ? '，' : ', ') }) : t('knock_tag')}
