@@ -58,6 +58,13 @@
   color: rgb(74 58 44 / 0.9);
 }
 
+/* Phones: the centred first-touch hint (each toy's Hint.tsx, not shared: a pointer-events-none fixed inset-x-0
+   text-center line at bottom-16/20/[80px], up to 30ch) runs under the pill on a 390px screen. While the pill is on
+   the page, the hint keeps a pill-wide margin on both sides (so it stays centred) and wraps a line sooner. */
+@media (max-width: 700px) {
+  body:has(.toy-family) .pointer-events-none.fixed.inset-x-0.text-center[class*='bottom-'] { padding-inline: 76px; }
+}
+
 /* The language menu drops below its trigger by default (inline top and right); near the bottom of the screen it
    opens beside the pill instead, its foot level with the 🌐 button (MoreMenu bottom 12px + Share / More 44px + gap 8px). */
 .toy-family .il-menu {
