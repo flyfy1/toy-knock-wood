@@ -8,6 +8,9 @@ import { IconClose, IconGrid } from './Icons'
 let close = () => {}
 const loadPanel = () => import('./MorePanel')
 const MorePanel = lazy(() => loadPanel().catch(() => (close(), { default: (() => null) as unknown as typeof import('./MorePanel').default })))
+/** The Integ.Life family pill (switcher + language) above Share / More: its own chunk with the @integ-life/ui code
+ *  and CSS, so the toy paints first; if it cannot load, there is simply no pill. */
+const FamilyPill = lazy(() => import('./FamilyPill').catch(() => ({ default: (() => null) as unknown as typeof import('./FamilyPill').default })))
 
 /** Light toys (pale backgrounds) get dark-ink pills. */
 export const LIGHT_TOYS: ToyId[] = ['purr', 'pop', 'squish', 'peel', 'crunch', 'twirl', 'yoink', 'silk', 'scoop', 'chop', 'pan', 'roll', 'snip', 'sweep', 'hop', 'split', 'knot', 'kick', 'pack']
@@ -29,6 +32,11 @@ export function MoreMenu({ current }: { current: ToyId }) {
       {open && (
         <Suspense fallback={null}>
           <MorePanel current={current} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
+      {!open && (
+        <Suspense fallback={null}>
+          <FamilyPill toy={current} light={LIGHT_TOYS.includes(current)} />
         </Suspense>
       )}
       <div className="flex gap-2">
