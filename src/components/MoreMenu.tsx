@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { t, type ToyId } from '../i18n'
+import { store, subscribe } from '../share'
 import { ShareButton } from './ShareButton'
 import { IconClose, IconGrid } from './Icons'
 
@@ -22,6 +23,8 @@ export const pillClass = (toy: ToyId) =>
 export function MoreMenu({ current }: { current: ToyId }) {
   const [open, setOpen] = useState(false)
   close = () => setOpen(false)
+  // the merit slip (Slip.tsx, fixed bottom-[68px] right-3) slides in where the family pill stands: the pill steps aside
+  const slip = useSyncExternalStore(subscribe, () => store.slip, () => store.slip)
   useEffect(() => {
     const go = () => void loadPanel().catch(() => {})
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 })
@@ -34,7 +37,7 @@ export function MoreMenu({ current }: { current: ToyId }) {
           <MorePanel current={current} onClose={() => setOpen(false)} />
         </Suspense>
       )}
-      {!open && (
+      {!open && !slip && (
         <Suspense fallback={null}>
           <FamilyPill toy={current} light={LIGHT_TOYS.includes(current)} />
         </Suspense>
